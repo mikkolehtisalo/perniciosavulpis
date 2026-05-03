@@ -1,0 +1,15 @@
+build/
+.cache/
+compile_commands.json
+.vscode/
+
+# Editor swap files
+*.swp
+*.swo
+*~
+\#*\#
+.#*
+
+# OS metadata
+.DS_Store
+Thumbs.db
