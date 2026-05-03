@@ -321,8 +321,9 @@ static int cmd_encode(int argc, char **argv)
         }
     }
 
-    /* Truncation params: top_k=64 + retokenization filter for llama. */
-    pv_truncation_params trunc = { 64, 1.0, 1.0, 1 };
+    /* Truncation params: top_k=64 + retokenization filter + sentence
+     * completion for llama. */
+    pv_truncation_params trunc = { 64, 1.0, 1.0, 1, 1 };
     pv_truncation_params *trunc_ptr = is_llama ? &trunc : NULL;
 
     pv_token_id *out = malloc(MAX_TOKENS * sizeof(*out));
@@ -507,8 +508,9 @@ static int cmd_decode(int argc, char **argv)
     }
     if (words_text_owned) free(words_text);
 
-    /* Truncation params: must match what encode used. */
-    pv_truncation_params trunc = { 64, 1.0, 1.0, 1 };
+    /* Truncation params: must match what encode used (except
+     * sentence_completion which is encode-only). */
+    pv_truncation_params trunc = { 64, 1.0, 1.0, 1, 0 };
     pv_truncation_params *trunc_ptr = is_llama ? &trunc : NULL;
 
     size_t out_bits  = n_tok * 32 + 256;
@@ -609,8 +611,9 @@ static int cmd_roundtrip(int argc, char **argv)
         }
     }
 
-    /* Truncation params: top_k=64 + retokenization filter for llama. */
-    pv_truncation_params trunc = { 64, 1.0, 1.0, 1 };
+    /* Truncation params: top_k=64 + retokenization filter + sentence
+     * completion for llama. */
+    pv_truncation_params trunc = { 64, 1.0, 1.0, 1, 1 };
     pv_truncation_params *trunc_ptr = is_llama ? &trunc : NULL;
 
     pv_token_id *tokens = malloc(MAX_TOKENS * sizeof(*tokens));
@@ -809,7 +812,7 @@ static int cmd_stat_encode(int argc, char **argv)
             free(probs); free(tokens); return 1;
         }
 
-        pv_truncation_params trunc = { 0, 1.0, 1.0, 0 };
+        pv_truncation_params trunc = { 0, 1.0, 1.0, 0, 0 };
         if (topk_str) trunc.top_k = (size_t)atol(topk_str);
         if (topp_str) trunc.top_p = strtod(topp_str, NULL);
         if (temp_str) trunc.temperature = strtod(temp_str, NULL);

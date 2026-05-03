@@ -46,6 +46,13 @@ typedef struct {
                                      * tokenize→detokenize→retokenize roundtrip are
                                      * zeroed before quantization.  Requires the model
                                      * to provide tokens_to_text / text_to_tokens.   */
+    int    sentence_completion;    /* 0 = disabled (default), 1 = enabled.
+                                     * When enabled, pv_meteor_encode continues
+                                     * generating tokens greedily (argmax) after all
+                                     * ciphertext bits are encoded, until a sentence-
+                                     * ending token is emitted (one containing '.', '?',
+                                     * '!', or '\n').  The extra tokens carry no data;
+                                     * the decoder ignores them via the frame header.  */
 } pv_truncation_params;
 
 /* Default truncation parameters: no truncation, no temperature change. */

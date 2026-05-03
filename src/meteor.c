@@ -405,13 +405,65 @@ int pv_meteor_encode(pv_model                   *model,
 
     pv_ac_decoder_free(acd);
     pv_ac_encoder_free(shadow_enc);
+    free(frame_buf);
+
+    /* ---- Sentence completion: greedy generation until sentence boundary ---- */
+    if (!err && trunc && trunc->sentence_completion &&
+        model->tokens_to_text && model->next_dist_raw) {
+        /* Generate tokens greedily (argmax) until one contains sentence-ending
+         * punctuation.  These tokens carry no data — the decoder ignores them
+         * because the frame header is self-delimiting.  Cap at 128 extra tokens
+         * to prevent runaway generation. */
+        static const size_t MAX_COMPLETION_TOKENS = 128;
+        size_t completion_count = 0;
+
+        while (completion_count < MAX_COMPLETION_TOKENS &&
+               *out_n_tokens < token_cap) {
+            if (get_dist(model, trunc, ctx, ctx_len, &dist, &raw_dist) != 0)
+                break;
+            if (raw_dist.n == 0) break;
+
+            /* Find argmax token in the raw distribution. */
+            size_t best = 0;
+            for (size_t i = 1; i < raw_dist.n; i++) {
+                if (raw_dist.probabilities[i] > raw_dist.probabilities[best])
+                    best = i;
+            }
+            pv_token_id tok = raw_dist.tokens[best];
+            out_tokens[(*out_n_tokens)++] = tok;
+
+            if (ctx_len >= ctx_cap) {
+                size_t new_cap = ctx_cap * 2;
+                pv_token_id *new_ctx = realloc(ctx, new_cap * sizeof(*ctx));
+                if (!new_ctx) break;
+                ctx     = new_ctx;
+                ctx_cap = new_cap;
+            }
+            ctx[ctx_len++] = tok;
+            completion_count++;
+
+            /* Check if this token's text contains sentence-ending punctuation. */
+            pv_token_id single = tok;
+            char *text = model->tokens_to_text(model, &single, 1);
+            if (text) {
+                int is_end = 0;
+                for (const char *p = text; *p; p++) {
+                    if (*p == '.' || *p == '?' || *p == '!' || *p == '\n') {
+                        is_end = 1;
+                        break;
+                    }
+                }
+                free(text);
+                if (is_end) break;
+            }
+        }
+    }
 
     free(ctx);
     free(cumfreq);
     free(tok_buf);
     free(raw_tokens);
     free(raw_probs);
-    free(frame_buf);
     return err ? err : PV_METEOR_OK;
 }
 

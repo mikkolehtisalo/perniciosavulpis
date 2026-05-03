@@ -151,7 +151,7 @@ static int text_roundtrip_check(const char *label,
                                  const pv_token_id *prompt, size_t prompt_len,
                                  const uint8_t *ct, size_t n_bits)
 {
-    pv_truncation_params trunc = { 64, 1.0, 1.0, 1 };
+    pv_truncation_params trunc = { 64, 1.0, 1.0, 1, 0 };
 
     /* --- Encode: bits → tokens --- */
     size_t tok_cap = n_bits + 4096;

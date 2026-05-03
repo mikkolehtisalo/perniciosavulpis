@@ -19,7 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-const pv_truncation_params PV_TRUNC_DEFAULT = { 0, 1.0, 1.0, 0 };
+const pv_truncation_params PV_TRUNC_DEFAULT = { 0, 1.0, 1.0, 0, 0 };
 
 /* Internal sort entry: (probability, token_id) */
 typedef struct {

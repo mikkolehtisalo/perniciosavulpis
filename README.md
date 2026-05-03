@@ -236,6 +236,27 @@ the number of tokenizer roundtrip calls per step from the full vocabulary
 `pv_truncation_params.retokenization_filter` (default off; enabled
 automatically by the CLI when `--backend llama` is selected).
 
+## Sentence completion
+
+By default, encoding stops as soon as all ciphertext bits have been consumed
+by the arithmetic coder.  This often produces cover text that ends
+mid-sentence, which looks unnatural.
+
+When `pv_truncation_params.sentence_completion` is enabled (the CLI sets it
+automatically for `--backend llama`), the encoder continues generating tokens
+greedily (argmax from the model distribution) after the data-carrying tokens
+until a sentence-ending token is emitted (one containing `.`, `?`, `!`, or
+`\n`).  A safety cap of 128 extra tokens prevents runaway generation.
+
+The extra tokens carry no hidden data.  The decoder does not need any special
+handling: the frame header is self-delimiting (it encodes the exact payload
+length), so the decoder processes all tokens, recovers the frame, extracts
+the payload, and ignores the surplus bits produced by the padding tokens.
+
+This is fully compatible with multi-turn conversations: both parties see the
+complete cover text (including the sentence ending) and use it as context for
+subsequent turns.
+
 ## Multi-turn conversations (library API)
 
 The CLI is a single-shot tool, but the library API supports multi-turn

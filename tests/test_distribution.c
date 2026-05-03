@@ -126,7 +126,7 @@ static int test_topk_truncation(void)
     pv_distribution dist;
     if (alloc_dist(&dist, K + 1) != 0) { free_raw(&raw); return 1; }
 
-    pv_truncation_params p = { K, 1.0, 1.0, 0 };
+    pv_truncation_params p = { K, 1.0, 1.0, 0, 0 };
     int r = pv_distribution_truncate_and_quantize(&raw, &p, &dist);
     if (r != 0) {
         fprintf(stderr, "FAIL test_topk_truncation: quantize returned %d\n", r);
@@ -193,7 +193,7 @@ static int test_topp_truncation(void)
     pv_distribution dist;
     if (alloc_dist(&dist, N + 1) != 0) { free_raw(&raw); return 1; }
 
-    pv_truncation_params p = { 0, 0.9, 1.0, 0 };
+    pv_truncation_params p = { 0, 0.9, 1.0, 0, 0 };
     int r = pv_distribution_truncate_and_quantize(&raw, &p, &dist);
     if (r != 0) {
         fprintf(stderr, "FAIL test_topp_truncation: quantize returned %d\n", r);
@@ -317,7 +317,7 @@ static int test_determinism(void)
     if (alloc_dist(&d1, N + 1) != 0) { free_raw(&raw); return 1; }
     if (alloc_dist(&d2, N + 1) != 0) { free_raw(&raw); free_dist(&d1); return 1; }
 
-    pv_truncation_params p = { 32, 0.95, 1.1, 0 };
+    pv_truncation_params p = { 32, 0.95, 1.1, 0, 0 };
     int r1 = pv_distribution_truncate_and_quantize(&raw, &p, &d1);
     int r2 = pv_distribution_truncate_and_quantize(&raw, &p, &d2);
 
@@ -482,7 +482,7 @@ static int test_topp_edge_case(void)
     pv_distribution dist;
     if (alloc_dist(&dist, 4) != 0) { free_raw(&raw); return 1; }
 
-    pv_truncation_params p = { 0, 0.5, 1.0, 0 };
+    pv_truncation_params p = { 0, 0.5, 1.0, 0, 0 };
     int r = pv_distribution_truncate_and_quantize(&raw, &p, &dist);
     if (r != 0) {
         fprintf(stderr, "FAIL test_topp_edge_case: quantize returned %d\n", r);
@@ -537,7 +537,7 @@ static int test_roundtrip_v2(void)
         ct[i] = (uint8_t)(s & 0xff);
     }
 
-    pv_truncation_params trunc = { TOP_K, 1.0, 1.0, 0 };
+    pv_truncation_params trunc = { TOP_K, 1.0, 1.0, 0, 0 };
 
     /* Encode */
     pv_model *model = pv_mock_model_new_v2(SEED, VOCAB_SIZE, TAIL_DECAY);
